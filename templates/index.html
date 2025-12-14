@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>видео</h2>
+<img src="/video" width="640" height="480">
+<p>
+    <label>{{target}}</label></p>
+
+<form action="/choose_target" method="post">
+    <label for="target">выберете тип отслеживаемого объекта:</label>
+    <select id="target" name="obj">
+        <option value="0">person</option>
+        <option value="15">cat</option>
+        <option value="16">dog</option>
+        <option value="41">cup</option>
+        <option value="47">apple</option>
+        <option value="63">laptop</option>
+        <option value="64">mouse</option>
+        <option value="67">cell phone</option>
+        <option value="39">bottle</option>
+    </select>
+    <input type="submit" value="set"/>
+</form>
+
+</body>
+</html>
