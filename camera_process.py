@@ -4,14 +4,13 @@ import torch
 from multiprocessing import shared_memory
 from ultralytics import YOLO
 import camera_rotation as cr
-import time
 
 # ардуино
 arduino = cr.CameraHolder('COM3', 9600)
 arduino.setAngle(90, 90)
 
 model = YOLO("yolov8n.pt")  # модель
-model = model.to('cuda')
+#model = model.to('cuda')
 
 cap = cv2.VideoCapture(1)  # вебка
 
@@ -32,7 +31,6 @@ shmv = shared_memory.SharedMemory(name="video_buffer", create=True, size=H * W *
 frame_to_memory = np.ndarray((H, W, 3), dtype=np.uint8, buffer=shmv.buf)
 
 while True:
-    time.sleep(0.1)
 
     try:
         shmt = shared_memory.SharedMemory('target', size=1)
@@ -75,7 +73,7 @@ while True:
         # сдвиг камеры
         if abs(target_x - frame_x) > 8:
             gor -= (target_x - frame_x) * speed
-        if abs(target_y - frame_y) > 4:
+        if abs(target_y - frame_y) > 0:
             vert -= (target_y - frame_y) * speed
         gor = max(0, min(180, gor))
         vert = max(45, min(180, vert))
