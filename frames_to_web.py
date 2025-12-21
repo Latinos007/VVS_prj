@@ -56,6 +56,6 @@ def choose_target():
 
 
 if __name__ == "__main__":
-    app.run(host="192.168.0.111", port=11200, debug=False)
+    app.run(host="127.0.0.1", port=11200, debug=False)
 
 shmt.close()
