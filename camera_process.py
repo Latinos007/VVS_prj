@@ -10,9 +10,9 @@ arduino = cr.CameraHolder('COM3', 9600)
 arduino.setAngle(90, 90)
 
 model = YOLO("yolov8n.pt")  # модель
-#model = model.to('cuda')
+# model = model.to('cuda')
 
-cap = cv2.VideoCapture(1)  # вебка
+cap = cv2.VideoCapture(0)  # вебка
 
 speed = 0.01
 target_obj = 0
@@ -30,6 +30,9 @@ H, W = 480, 640
 shmv = shared_memory.SharedMemory(name="video_buffer", create=True, size=H * W * 3)
 frame_to_memory = np.ndarray((H, W, 3), dtype=np.uint8, buffer=shmv.buf)
 
+# есть ли человек в кадре (1 если да)
+person_captured = shared_memory.SharedMemory('capture_status', create=True, size=1)
+person_captured_temp = 0
 while True:
 
     try:
@@ -48,11 +51,15 @@ while True:
     person_box = None
 
     # проверка на наличие человека
+    person_captured_temp = 0
     for box in results.boxes:
         if int(box.cls[0]) == target_obj:
             x1, y1, x2, y2 = map(int, box.xyxy[0])
             person_box = (x1, y1, x2, y2)
+            person_captured_temp = 1
             break
+
+    person_captured.buf[0] = person_captured_temp
 
     if person_box or (buffer_box and buffer > 0):
         if person_box:
@@ -85,7 +92,7 @@ while True:
         cv2.circle(frame, (target_x, target_y), 5, (0, 0, 255), -1)
         cv2.circle(frame, (frame_x, frame_y), 5, (255, 0, 0), -1)
 
-    # cv2.imshow("target capture", frame)  # вывод изображения на экран
+    cv2.imshow("target capture", frame)  # вывод изображения на экран
 
     # запись кадра в ОЗУ
     frame = cv2.resize(frame, (W, H))
