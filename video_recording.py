@@ -31,7 +31,7 @@ def save_video(buf, target_dir, fps, H, W):
         out.write(f)
     out.release()
 
-    print(f"Сохранено: {filename}")
+    print(f"Сохранено: {filename}, дительность {len(buf) / 60} секунд)")
 
 
 first_seen = None
@@ -48,6 +48,9 @@ while True:
 
     if first_seen and last_seen:
         capture_gap = (last_seen - first_seen).total_seconds()
+    elif first_seen and (datetime.now() - first_seen).total_seconds()>4:
+        first_seen = None
+
 
     if capture_gap > 3:
         while True:
@@ -61,12 +64,12 @@ while True:
             if person_captured.buf[0] == 1:
                 last_seen = datetime.now()
 
-            if (datetime.now() - last_seen).total_seconds() > 20:
+            if (datetime.now() - last_seen).total_seconds() > 30:
                 save_video(video_buffer, DIR, FPS, H, W)
 
                 first_seen = None
                 last_seen = None
                 capture_gap = 0
-                video_buffer.clear()
+
                 cv2.destroyAllWindows()
                 break
